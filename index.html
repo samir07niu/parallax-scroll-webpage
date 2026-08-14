@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYBERSPACE // 3D Parallax Experience</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #030712;
+      color: #f3f4f6;
+      overflow-x: hidden;
+      perspective: 1000px;
+    }
+
+    /* Fixed Background Layers for Depth */
+    .parallax-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .layer-deep-space {
+      background: radial-gradient(circle at 50% 50%, #0f172a 0%, #030712 100%);
+      transform: translateZ(0);
+    }
+
+    .layer-stars {
+      background-image: 
+        radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 40px 70px, #38bdf8, rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 90px 40px, #a855f7, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 160px 120px, #ffffff, rgba(0,0,0,0));
+      background-repeat: repeat;
+      background-size: 200px 200px;
+      opacity: 0.6;
+    }
+
+    .layer-nebula {
+      background: 
+        radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 20% 80%, rgba(168, 85, 247, 0.15) 0%, transparent 40%);
+    }
+
+    /* Floating Abstract Geometric Shapes */
+    .floating-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(40px);
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 300px;
+      height: 300px;
+      background: rgba(56, 189, 248, 0.25);
+      top: 15%;
+      left: 10%;
+    }
+
+    .orb-2 {
+      width: 400px;
+      height: 400px;
+      background: rgba(168, 85, 247, 0.2);
+      top: 55%;
+      right: 5%;
+    }
+
+    /* Navigation */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 1.5rem 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(3, 7, 18, 0.7);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #38bdf8;
+      text-transform: uppercase;
+    }
+
+    /* Parallax Section Architecture */
+    .section {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 6rem 10%;
+      z-index: 10;
+    }
+
+    .hero-content {
+      text-align: center;
+      max-width: 800px;
+      will-change: transform;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.5rem 1.2rem;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #ffffff 30%, #38bdf8 70%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.5rem;
+    }
+
+    p {
+      color: #94a3b8;
+      font-size: 1.15rem;
+      line-height: 1.7;
+      margin-bottom: 2rem;
+    }
+
+    /* Parallax Grid Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      width: 100%;
+      max-width: 1100px;
+      margin-top: 3rem;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 2.5rem;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      transition: border-color 0.3s, transform 0.3s;
+      will-change: transform;
+    }
+
+    .card:hover {
+      border-color: #38bdf8;
+      transform: translateY(-8px) scale(1.02);
+    }
+
+    .card-num {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: rgba(56, 189, 248, 0.3);
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 0.8rem;
+      color: #ffffff;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      margin-bottom: 0;
+    }
+
+    /* Floating Visual Elements */
+    .floating-badge {
+      position: absolute;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.2);
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #ffffff;
+      will-change: transform;
+    }
+
+    footer {
+      text-align: center;
+      padding: 3rem;
+      color: #64748b;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      position: relative;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Parallax Background Layers -->
+  <div class="parallax-bg layer-deep-space"></div>
+  <div class="parallax-bg layer-stars" id="starLayer"></div>
+  <div class="parallax-bg layer-nebula" id="nebulaLayer"></div>
+
+  <!-- Ambient Glowing Orbs -->
+  <div class="floating-orb orb-1" id="orb1"></div>
+  <div class="floating-orb orb-2" id="orb2"></div>
+
+  <header>
+    <div class="logo">PARALLAX.OS</div>
+    <div style="font-size: 0.85rem; color: #94a3b8;">MULTI-LAYER DEPTH ENGINE</div>
+  </header>
+
+  <!-- Section 1: Hero -->
+  <section class="section">
+    <div class="hero-content" id="heroText">
+      <div class="badge">Multi-Dimensional Motion</div>
+      <h1>Dimension In Motion</h1>
+      <p>Scroll down to experience multi-layered parallax depth. Watch foreground interfaces, atmospheric particle fields, and background celestial nebulae move at independent mathematical velocities.</p>
+    </div>
+  </section>
+
+  <!-- Section 2: Cards with dynamic offsets -->
+  <section class="section">
+    <div class="floating-badge" id="floatBadge1" style="top: 10%; left: 5%;">// VELOCITY: 0.45x</div>
+    <div class="floating-badge" id="floatBadge2" style="bottom: 15%; right: 5%; border-color: rgba(168, 85, 247, 0.4);">// DEPTH: LAYER 3</div>
+    
+    <div style="text-align: center; max-width: 650px;">
+      <div class="badge" style="border-color: rgba(168, 85, 247, 0.4); color: #c084fc;">Layer Architecture</div>
+      <h1 style="font-size: 3rem;">Modular Spatial Depth</h1>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card" id="card1">
+        <div class="card-num">01</div>
+        <h3>Background Plane</h3>
+        <p>Anchored celestial space field moving at a dampening factor of 0.1x to establish an infinite horizon feel.</p>
+      </div>
+      <div class="card" id="card2">
+        <div class="card-num">02</div>
+        <h3>Midground Particle Matrix</h3>
+        <p>Atmospheric stardust and floating nebulae reacting at 0.35x velocity with real-time blur dispersion.</p>
+      </div>
+      <div class="card" id="card3">
+        <div class="card-num">03</div>
+        <h3>Foreground Content</h3>
+        <p>Interactive glassmorphic content cards translating at full 1.0x baseline speed with dynamic tilt physics.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Call to Action -->
+  <section class="section" style="text-align: center;">
+    <div id="ctaSection" style="max-width: 600px; will-change: transform;">
+      <div class="badge">Smooth Physics</div>
+      <h1 style="font-size: 3.2rem;">Seamless Visual Immersion</h1>
+      <p>Engineered with zero-dependency CSS transitions and GPU-accelerated requestAnimationFrame rendering loops.</p>
+    </div>
+  </section>
+
+  <footer>
+    Designed for Parallax Depth Web Challenge • 2026
+  </footer>
+
+  <!-- Parallax Engine Script -->
+  <script>
+    const stars = document.getElementById('starLayer');
+    const nebula = document.getElementById('nebulaLayer');
+    const orb1 = document.getElementById('orb1');
+    const orb2 = document.getElementById('orb2');
+    const heroText = document.getElementById('heroText');
+    const card1 = document.getElementById('card1');
+    const card2 = document.getElementById('card2');
+    const card3 = document.getElementById('card3');
+    const badge1 = document.getElementById('floatBadge1');
+    const badge2 = document.getElementById('floatBadge2');
+    const cta = document.getElementById('ctaSection');
+
+    let currentScroll = 0;
+    let targetScroll = 0;
+
+    window.addEventListener('scroll', () => {
+      targetScroll = window.scrollY;
+    });
+
+    // Smooth Parallax Animation Loop
+    function render() {
+      // Linear interpolation (lerp) for smooth easing
+      currentScroll += (targetScroll - currentScroll) * 0.1;
+
+      // 1. Background Layers (Slow Speeds)
+      stars.style.transform = `translateY(${currentScroll * 0.15}px)`;
+      nebula.style.transform = `translateY(${currentScroll * 0.25}px)`;
+
+      // 2. Ambient Orbs (Opposite/Staggered Drift)
+      orb1.style.transform = `translateY(${currentScroll * -0.2}px)`;
+      orb2.style.transform = `translateY(${currentScroll * 0.18}px)`;
+
+      // 3. Hero Content Fade & Parallax Shift
+      if (heroText) {
+        heroText.style.transform = `translateY(${currentScroll * 0.4}px)`;
+        heroText.style.opacity = `${Math.max(0, 1 - currentScroll / 500)}`;
+      }
+
+      // 4. Staggered Card Layers (Different speeds for 3D depth)
+      if (card1 && card2 && card3) {
+        const offset = currentScroll - window.innerHeight * 0.6;
+        card1.style.transform = `translateY(${offset * -0.08}px)`;
+        card2.style.transform = `translateY(${offset * 0.05}px)`;
+        card3.style.transform = `translateY(${offset * -0.04}px)`;
+      }
+
+      // 5. Floating Badges
+      if (badge1 && badge2) {
+        badge1.style.transform = `translateY(${currentScroll * 0.3}px) rotate(-4deg)`;
+        badge2.style.transform = `translateY(${currentScroll * -0.15}px) rotate(4deg)`;
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
